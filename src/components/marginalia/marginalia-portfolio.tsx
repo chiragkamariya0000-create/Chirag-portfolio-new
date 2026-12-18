@@ -94,7 +94,7 @@ export type MgnEducation = { title: string; place?: string; period?: string; cir
 export type MgnLanguage = { name: string; level: string; value: number }
 export type MgnFact = { doodle: MgnDoodle; text: string }
 export type MgnLink = { label: string; href: string }
-export type MgnSection = "cover" | "hello" | "education" | "skills" | "projects" | "cases" | "achievements" | "garage" | "facts" | "thanks"
+export type MgnSection = "cover" | "hello" | "education" | "skills" | "projects" | "cases" | "achievements" | "facts" | "thanks"
 
 export type MarginaliaPortfolioTemplateProps = {
   name?: string
@@ -126,8 +126,6 @@ export type MarginaliaPortfolioTemplateProps = {
   achievements?: MgnAchievement[]
   achievementsNote?: string
   educationExtra?: React.ReactNode
-  garage?: React.ReactNode
-  garageNote?: string
   thanksExtra?: React.ReactNode
   books?: { title: string; color: string }[]
   booksNote?: string
@@ -997,7 +995,7 @@ const CSS = `
   .mgn-lang{grid-template-columns:5.5em 3em minmax(0,1fr)}
   .mgn-qr-wrap{grid-template-columns:minmax(0,1fr)}
 }
-/* ---- web mockups, case details, results, achievements, garage, form ---- */
+/* ---- web mockups, case details, results, achievements, form ---- */
 .mgn-win{position:relative;width:100%;aspect-ratio:16/11;container-type:inline-size}
 .mgn-win-body{position:absolute;inset:0;border-radius:2.6cqw;background:#121214;padding:.9cqw;display:flex;flex-direction:column;box-shadow:0 0 0 .5cqw #3a3a3f inset,0 40px 70px -30px rgba(0,0,0,.55),0 14px 24px -14px rgba(0,0,0,.4)}
 .mgn-win-bar{flex:none;height:7cqw;display:flex;align-items:center;gap:1.5cqw;padding:0 2.4cqw;background:#26262a;border-radius:1.8cqw 1.8cqw 0 0}
@@ -1063,15 +1061,6 @@ const CSS = `
 .mgn-ach-d{margin:0;font-size:clamp(13px,1.05cqi,15px);color:var(--muted)}
 .mgn-ach-d b{color:var(--fg);font-weight:500}
 .mgn-ach-item .mgn-visit{margin-top:0}
-.mgn-garage{max-width:1500px;margin:0 auto}
-.mgn-garage-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
-.mgn-garage-note{font-size:clamp(20px,2.1cqi,30px);max-width:12em;text-align:right;transform:rotate(-3deg);margin-bottom:.8em}
-.mgn-garage-body{margin-top:clamp(20px,3cqi,48px)}
-.mgn-garage-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.mgn-garage-pills span{padding:6px 14px;border:1px solid var(--rule);border-radius:99px;font-size:clamp(12px,1cqi,14px)}
-.mgn-garage-tabs{display:flex;flex-wrap:wrap;gap:6px 18px}
-.mgn-garage-tabs button{font-family:var(--mgn-hand);font-size:clamp(20px,2cqi,28px);color:var(--muted);position:relative}
-.mgn-garage-tabs button[aria-pressed=true]{color:var(--mgn-pen)}
 .mgn-thanks-r{display:grid;gap:clamp(24px,3cqi,44px);justify-self:end;max-width:32em;width:100%}
 .mgn-thanks-r .mgn-letter{justify-self:start}
 .mgn-form{display:grid;gap:12px}
@@ -1089,8 +1078,7 @@ const CSS = `
   .mgn-deal-web .mgn-card{width:min(44cqi,360px)}
   .mgn-ach-item{grid-template-columns:auto minmax(0,1fr)}
   .mgn-ach-item .mgn-visit{grid-column:2}
-  .mgn-ach-head,.mgn-garage-head{flex-direction:column;align-items:flex-start}
-  .mgn-garage-note{text-align:left}
+  .mgn-ach-head{flex-direction:column;align-items:flex-start}
   .mgn-thanks-r{justify-self:start}
   .mgn-groups{grid-template-columns:minmax(0,1fr)}
   .mgn-trio[data-web=true]{max-width:100%}
@@ -1101,6 +1089,14 @@ const CSS = `
   .mgn-form-row{grid-template-columns:minmax(0,1fr)}
   .mgn-win-bar span{font-size:3.4cqw}
 }
+/* top bar: individual glass pills (year, doc label, name + section) */
+.mgn-top{mix-blend-mode:normal}
+.mgn-bar>span:first-child,.mgn-bar-btn,.mgn-bar-right{color:#2a2420;background:rgba(239,232,220,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(42,36,32,.10);box-shadow:0 4px 18px rgba(42,36,32,.06);border-radius:999px}
+.mgn-bar>span:first-child{justify-self:start;padding:6px 14px}
+.mgn-bar-btn{padding:6px 16px}
+.mgn-bar-right{padding:5px 16px}
+.mgn-bar-btn .mgn-mark{stroke:var(--mgn-pen)}
+.mgn-progress{background:var(--mgn-pen)}
 @media (prefers-reduced-motion:reduce){
   .mgn-deal{height:auto}
   .mgn-deal-stage{position:relative;height:auto;min-height:var(--mgn-h)}
@@ -2057,11 +2053,11 @@ function Skills({ info, tools, toolNote, intro, skills, groups, books, booksNote
 
 function Deal({ info, projects, note, onOpen }: { info: SheetInfo; projects: MgnProject[]; note: string; onOpen: (i: number) => void }) {
   const cards = projects.flatMap((p, pi) =>
-    p.device === "browser"
+    p.device === "browser" && projects.length === 1
       ? (p.screens && p.screens.length ? p.screens : (["overview", "features", "stack"] as MgnScreen[]))
           .slice(0, 3)
           .map((k, n) => ({ p, pi, kind: k, label: k as string, tag: n === 0 ? p.tag : undefined }))
-      : [{ p, pi, kind: "cover" as MgnScreen, label: p.name, tag: p.tag }],
+      : [{ p, pi, kind: (p.device === "browser" ? "overview" : "cover") as MgnScreen, label: p.name, tag: p.tag }],
   )
   const web = projects.some((p) => p.device === "browser")
   return (
@@ -2349,24 +2345,6 @@ function Achievements({ info, items, note }: { info: SheetInfo; items: MgnAchiev
   )
 }
 
-function Garage({ info, note, children }: { info: SheetInfo; note: string; children: React.ReactNode }) {
-  return (
-    <Sheet info={info}>
-      <div className="mgn-garage">
-        <div className="mgn-garage-head">
-          <Heading text="The Garage" seed={18} />
-          {note && (
-            <div className="mgn-garage-note mgn-hand" data-ink>
-              <span className="mgn-write">{note}</span>
-            </div>
-          )}
-        </div>
-        <div className="mgn-garage-body">{children}</div>
-      </div>
-    </Sheet>
-  )
-}
-
 function Facts({ info, facts, note }: { info: SheetInfo; facts: MgnFact[]; note: string }) {
   const redraw = (e: React.MouseEvent) => {
     if (reducedMotion()) return
@@ -2588,8 +2566,6 @@ export default function MarginaliaPortfolioTemplate(props: MarginaliaPortfolioTe
     achievements = [] as MgnAchievement[],
     achievementsNote = "",
     educationExtra,
-    garage,
-    garageNote = "",
     thanksExtra,
     books = DEFAULTS.books,
     booksNote = DEFAULTS.booksNote,
@@ -2629,8 +2605,6 @@ export default function MarginaliaPortfolioTemplate(props: MarginaliaPortfolioTe
     })
     else if (s === "achievements") {
       if (achievements.length) push(s, s, "achievements", "paper")
-    } else if (s === "garage") {
-      if (garage) push(s, s, "the garage", "night")
     }
     else if (s === "projects") {
       if (projects.length) push(s, s, SECTION_LABEL[s], "night")
@@ -2896,8 +2870,6 @@ export default function MarginaliaPortfolioTemplate(props: MarginaliaPortfolioTe
             return <CaseDetail key={info.id} info={info} p={projects[i]} i={i} />
           case "achievements":
             return <Achievements key={info.id} info={info} items={achievements} note={achievementsNote} />
-          case "garage":
-            return <Garage key={info.id} info={info} note={garageNote}>{garage}</Garage>
           case "facts":
             return <Facts key={info.id} info={info} facts={facts} note={factsNote} />
           case "thanks":

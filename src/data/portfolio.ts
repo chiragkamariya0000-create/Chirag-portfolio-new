@@ -40,11 +40,11 @@ export interface ProjectItem {
   id: string;
   title: string;
   subtitle: string;
-  role: string;
-  duration: string;
+  role?: string;
+  duration?: string;
   description: string;
   highlights: string[];
-  contribution: string;
+  contribution?: string;
   techStack: string[];
   githubUrl: string;
   liveUrl?: string;
@@ -82,7 +82,6 @@ export const portfolioData = {
     portraitImage: "/images/chirag-portrait.jpg",
     heroImage: "/images/hero-showroom.jpg",
     cockpitImage: "/images/cockpit-interior.jpg",
-    garageImage: "/images/garage-coupe.jpg",
   },
 
   carSections: [
@@ -668,6 +667,44 @@ export const portfolioData = {
           { label: "Clients", items: ["React", "Vite", "Tailwind CSS", "Capacitor (Android)", "MapLibre / Leaflet", "GPS"] },
           { label: "API & real-time", items: ["Node.js", "Express", "REST APIs", "Socket.IO"] },
           { label: "Data & services", items: ["PostgreSQL", "Firebase Cloud Messaging", "Web Push", "Gemini API"] },
+        ],
+      },
+    },
+    {
+      id: "athelix",
+      title: "AtheLix",
+      subtitle: "Sports & esports community network",
+      description:
+        "A sports and esports community network built for RGPV CY-502 Design and Analysis of Algorithms. Members create a profile, follow organizations and receive a chronological feed of their published posts and event updates.",
+      highlights: [
+        "Supabase Auth with email confirmation, sign-in and required member profile onboarding.",
+        "Organization discovery with follow/unfollow, listing requests reviewed by moderators, and verified organization ownership.",
+        "Organization workspace for publishing member posts and events, with consent-controlled player announcements.",
+        "Feed that merges followed organizations' posts, events and roster updates newest-first, with stable keyset cursor pagination.",
+        "In-app notifications for followed organizations' event announcements, deduplicated per follower and event revision.",
+        "Platform Admin Control Room with audited, reversible controls: maintenance mode, sign-up and post pauses, suspensions and claim approvals.",
+      ],
+      techStack: ["Next.js 16", "React 19", "TypeScript", "Supabase Auth", "PostgreSQL", "Row-level security (RLS)", "Zod", "Lucide React"],
+      githubUrl: "https://github.com/rajkaran-apg/AtheLix",
+      caseStudy: {
+        tagline: "Follow organizations. One feed for every update.",
+        platform: "Web",
+        problem:
+          "Sports and esports updates are spread across many organizations, so members have no single place to follow them and see their posts and events in order.",
+        solution:
+          "AtheLix lets members follow verified organizations and merges their posts, events and roster updates into one newest-first feed, with in-app notifications for event announcements and server-side data handling over Supabase.",
+        features: [
+          { title: "Auth & onboarding", short: "Email confirmation and member profiles" },
+          { title: "Organization network", short: "Discover, follow and claim organizations" },
+          { title: "Publishing workspace", short: "Posts, events and consent-based announcements" },
+          { title: "Merged feed", short: "Newest-first timeline with keyset pagination" },
+          { title: "Notifications", short: "Deduplicated event alerts per follower" },
+          { title: "Admin control room", short: "Audited moderation and platform controls" },
+        ],
+        architecture: [
+          { label: "Web app", items: ["Next.js App Router", "React 19", "Responsive layouts"] },
+          { label: "Server & API", items: ["Versioned /api/v1 endpoints", "Server-side sessions", "Zod validation", "DSA modules"] },
+          { label: "Data layer", items: ["Supabase Auth", "PostgreSQL", "Row-level security", "Indexes & dedupe keys"] },
         ],
       },
     },

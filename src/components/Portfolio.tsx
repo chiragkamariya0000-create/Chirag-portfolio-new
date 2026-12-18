@@ -1,10 +1,9 @@
 "use client";
 
-import Marginalia, { type MgnProject, type MgnTool } from "./marginalia/marginalia-portfolio";
-import { portfolioData } from "@/data/portfolio";
+import Marginalia, { type MgnProject, type MgnTool, type MgnWeb } from "./marginalia/marginalia-portfolio";
+import { portfolioData, type ProjectItem } from "@/data/portfolio";
 import { SemesterResults } from "./SemesterResults";
 import { ContactForm } from "./ContactForm";
-import { GarageStage } from "./GarageStage";
 
 const SITE = "https://chirag-portfolio-2.onrender.com";
 
@@ -27,7 +26,7 @@ const TILES: [name: string, mark: string, bg: string, fg: string][] = [
 
 export default function Portfolio() {
   const { brand, contact, about, education, skills, projects, achievements, skillGroups } = portfolioData;
-  const rr = projects[0];
+  const rr = projects.find((p) => p.id !== "athelix") ?? projects[0];
   const cs = rr.caseStudy;
 
   const groupOf = (tool: string) => skills.find((c) => c.items.some((i) => i.startsWith(tool.split(" ")[0])))?.category;
@@ -39,7 +38,21 @@ export default function Portfolio() {
     note: rr.techStack.some((t) => t.startsWith(name.split(" ")[0])) ? "used in RapidResQ" : groupOf(name),
   }));
 
-  const project: MgnProject = {
+  const webOf = (p: ProjectItem): MgnWeb => ({
+    url: p.liveUrl,
+    github: p.githubUrl,
+    role: p.role,
+    duration: p.duration,
+    platform: p.caseStudy?.platform,
+    problem: p.caseStudy?.problem,
+    solution: p.caseStudy?.solution,
+    contribution: p.contribution,
+    features: p.caseStudy?.features.map((f, i) => ({ ...f, text: p.highlights[i] })),
+    architecture: p.caseStudy?.architecture,
+    stack: p.techStack,
+  });
+
+  const rapid: MgnProject = {
     name: rr.title,
     tagline: cs?.tagline,
     kind: "Web & Android · Emergency response platform",
@@ -59,19 +72,31 @@ export default function Portfolio() {
     screens: ["overview", "features", "stack"],
     href: rr.liveUrl,
     hrefLabel: "open the live demo",
-    web: {
-      url: rr.liveUrl,
-      github: rr.githubUrl,
-      role: rr.role,
-      duration: rr.duration,
-      platform: cs?.platform,
-      problem: cs?.problem,
-      solution: cs?.solution,
-      contribution: rr.contribution,
-      features: cs?.features.map((f, i) => ({ ...f, text: rr.highlights[i] })),
-      architecture: cs?.architecture,
-      stack: rr.techStack,
-    },
+    web: webOf(rr),
+  };
+
+  const ax = projects.find((p) => p.id === "athelix")!;
+  const athelix: MgnProject = {
+    name: ax.title,
+    tagline: ax.caseStudy?.tagline,
+    kind: "Web · Sports & esports community network",
+    year: "2026",
+    device: "browser",
+    accent: "#1f5f5b",
+    tag: "CY-502 project",
+    summary:
+      "A sports and esports community network for [RGPV CY-502 Design and Analysis of Algorithms]. Members *follow organizations* and get one chronological feed of their posts and event updates.",
+    challenge: "Merging posts, events and roster updates into one fast timeline.",
+    stats: [
+      { value: ax.highlights.length, label: "core capabilities from sign-up to admin controls" },
+      { value: ax.techStack.length, label: "technologies in the stack" },
+      { value: 6, label: "algorithm modules in the codebase" },
+    ],
+    images: [],
+    screens: ["overview", "features", "stack"],
+    href: ax.githubUrl,
+    hrefLabel: "view on GitHub",
+    web: webOf(ax),
   };
 
   const badges = ["NSE 1", "NSE 2", "64%", "63%", "AITR", "State"];
@@ -115,12 +140,10 @@ export default function Portfolio() {
           { title: "Cyber Security", color: "#1f1f21" },
         ]}
         booksNote="from my coursework"
-        projectsNote="RapidResQ, in three views"
-        projects={[project]}
+        projectsNote="open a window for the case study"
+        projects={[rapid, athelix]}
         achievements={achievements.map((a, i) => ({ badge: badges[i], title: a.title, issuer: a.issuer, detail: a.detail, category: a.category, file: a.file }))}
         achievementsNote="certificates open as PDFs"
-        garage={<GarageStage />}
-        garageNote="drag the car, click a part"
         facts={[
           { doodle: "cricket", text: "State & District-level cricket tournaments" },
           { doodle: "code", text: "Departmental technical events & coding contests" },
@@ -141,7 +164,7 @@ export default function Portfolio() {
         }
         signature="Chirag"
         thanksExtra={<ContactForm to={contact.email} />}
-        sections={["cover", "hello", "education", "skills", "projects", "cases", "achievements", "garage", "facts", "thanks"]}
+        sections={["cover", "hello", "education", "skills", "projects", "cases", "achievements", "facts", "thanks"]}
         colors={{ paper: "#EFE8DC", night: "#1F2A2B", ink: "#2A2420", pen: "#E0613A" }}
       />
       <span className="sr-only">{about.headline}</span>
