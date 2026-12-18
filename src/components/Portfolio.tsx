@@ -94,8 +94,8 @@ export default function Portfolio() {
     ],
     images: [],
     screens: ["overview", "features", "stack"],
-    href: ax.githubUrl,
-    hrefLabel: "view on GitHub",
+    href: ax.liveUrl,
+    hrefLabel: "open the live demo",
     web: webOf(ax),
   };
 

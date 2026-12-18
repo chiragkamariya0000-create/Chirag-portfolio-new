@@ -646,7 +646,7 @@ export const portfolioData = {
         "Render",
       ],
       githubUrl: "https://github.com/rajkaran-apg/Rapid-ResQ",
-      liveUrl: "https://rapidresq-fullstack.onrender.com",
+      liveUrl: "https://rapid-res-q-red.vercel.app/",
       caseStudy: {
         tagline: "Report. Respond. Resolve — in real time.",
         platform: "Web + Android",
@@ -686,6 +686,7 @@ export const portfolioData = {
       ],
       techStack: ["Next.js 16", "React 19", "TypeScript", "Supabase Auth", "PostgreSQL", "Row-level security (RLS)", "Zod", "Lucide React"],
       githubUrl: "https://github.com/rajkaran-apg/AtheLix",
+      liveUrl: "https://athelix-rho.vercel.app/",
       caseStudy: {
         tagline: "Follow organizations. One feed for every update.",
         platform: "Web",
